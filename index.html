@@ -64,6 +64,7 @@
     <nav class="tabs" role="tablist" aria-label="Seções">
       <button class="tab is-active" role="tab" data-tab="estoque" aria-selected="true">Estoque</button>
       <button class="tab" role="tab" data-tab="bolsas" aria-selected="false">Bolsas</button>
+      <button class="tab" role="tab" data-tab="vendidas" aria-selected="false">Vendidas</button>
       <button class="tab" role="tab" data-tab="financeiro" aria-selected="false">Financeiro</button>
       <button class="tab" role="tab" data-tab="relatorios" aria-selected="false">Relatórios</button>
     </nav>
@@ -181,6 +182,25 @@
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- ===================== VENDIDAS ===================== -->
+  <section class="panel" id="panel-vendidas" role="tabpanel">
+    <div class="section-head">
+      <div>
+        <h1 class="h-lg">Vendidas<span class="accent accent--violet">.</span></h1>
+        <p class="lede">Malinhas que já viraram carnê. Saem da aba Bolsas para não se misturar com as que ainda estão com as clientes.</p>
+      </div>
+    </div>
+
+    <div class="stat-row stat-row--wide" id="vend-stats"></div>
+
+    <div class="contas" id="vend-list"></div>
+    <div class="empty" id="vend-empty" hidden>
+      <h3>Nenhuma malinha vendida ainda</h3>
+      <p>Quando você gerar o parcelamento de uma bolsa no Financeiro, ela aparece aqui.</p>
+      <button class="btn btn--primary" data-tab-link="financeiro">Ir para o Financeiro</button>
     </div>
   </section>
 

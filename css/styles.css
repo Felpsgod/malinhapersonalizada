@@ -602,6 +602,52 @@ button { cursor: pointer; }
 
 .msg__nota { font-size: 12px; color: var(--iron); margin: var(--s3) 0 0; }
 
+/* --------------------------------- Vendidas ------------------------------ */
+.venda { padding: var(--s6) var(--s7); }
+.venda__head {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: var(--s5); flex-wrap: wrap; margin-bottom: var(--s2);
+}
+.venda__head .h-xs { margin: 0 0 2px; display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; }
+.venda__head .muted { margin: 0; font-size: 14px; }
+.venda__lucro { color: var(--green-deep); font-weight: 600; margin-left: var(--s2); }
+.venda__acoes { display: flex; align-items: center; gap: var(--s3); }
+.venda__link { width: auto; margin-top: 0; }
+
+.venda__detalhe { margin-top: var(--s4); border-top: 1px solid var(--fog); padding-top: var(--s3); }
+.venda__detalhe summary {
+  font-size: 13px; font-weight: 600; color: var(--blue);
+  cursor: pointer; padding: 4px 0; list-style: none;
+}
+.venda__detalhe summary::-webkit-details-marker { display: none; }
+.venda__detalhe summary::before { content: "▸ "; }
+.venda__detalhe[open] summary::before { content: "▾ "; }
+
+.venda__pecas { list-style: none; margin: var(--s3) 0 0; padding: 0; }
+.venda__peca {
+  display: grid; grid-template-columns: 34px 1fr auto auto;
+  align-items: center; gap: var(--s3);
+  padding: var(--s2) 0; border-bottom: 1px solid var(--fog); font-size: 14px;
+}
+.venda__peca:last-child { border-bottom: 0; }
+.venda__peca img, .venda__ph {
+  width: 34px; height: 44px; border-radius: 6px; object-fit: cover;
+  background: var(--canvas); display: flex; align-items: center; justify-content: center;
+}
+.venda__nome { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.venda__cat { font-size: 12px; color: var(--iron); white-space: nowrap; }
+.venda__preco { font-weight: 600; white-space: nowrap; }
+
+.piece__use--vendida { background: var(--green-deep); }
+
+@media (max-width: 620px) {
+  .venda { padding: var(--s5); }
+  .venda__acoes { width: 100%; }
+  .venda__acoes .btn { flex: 1; }
+  .venda__peca { grid-template-columns: 34px 1fr auto; }
+  .venda__cat { display: none; }
+}
+
 /* ----------------------------- Folha impressa ---------------------------- */
 /* Vive fora da tela e só existe no papel (ou no "Salvar como PDF"). */
 #impressao { display: none; }

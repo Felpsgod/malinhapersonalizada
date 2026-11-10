@@ -10,6 +10,7 @@ import { toast } from './utils.js';
 import { iniciarModais } from './modais.js';
 import { iniciarEstoque, renderEstoque } from './estoque.js';
 import { iniciarBolsas, renderBolsas } from './bolsas.js';
+import { iniciarVendidas, renderVendidas } from './vendidas.js';
 import { iniciarFinanceiro, renderFinanceiro } from './financeiro.js';
 import { iniciarRelatorios, renderRelatorios } from './relatorios.js';
 import { iniciarMensagem, renderMensagem } from './mensagem.js';
@@ -41,7 +42,8 @@ function iniciarAbas() {
     if (link) { e.preventDefault(); trocarAba(link.dataset.tabLink); }
   });
   const inicial = location.hash.slice(1);
-  trocarAba(['estoque', 'bolsas', 'financeiro', 'relatorios'].includes(inicial) ? inicial : 'estoque');
+  const abas = ['estoque', 'bolsas', 'vendidas', 'financeiro', 'relatorios'];
+  trocarAba(abas.includes(inicial) ? inicial : 'estoque');
 }
 
 /* ------------------------------ sincronização ---------------------------- */
@@ -68,6 +70,7 @@ function iniciarStatus() {
 function renderTudo() {
   renderEstoque();
   renderBolsas();
+  renderVendidas();
   renderFinanceiro();
   renderRelatorios();
   renderMensagem();
@@ -202,6 +205,7 @@ async function principal() {
   iniciarModais();
   iniciarEstoque();
   iniciarBolsas();
+  iniciarVendidas();
   iniciarFinanceiro();
   iniciarRelatorios();
   iniciarMensagem();

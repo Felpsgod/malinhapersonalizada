@@ -59,7 +59,8 @@ export async function carregar(uid) {
   Object.values(state.bolsas).forEach((b) => { b.itens = b.itens || {}; });
   state.carregado = true;
   if (state.bolsaAtiva && !state.bolsas[state.bolsaAtiva]) state.bolsaAtiva = null;
-  if (!state.bolsaAtiva) state.bolsaAtiva = listaBolsas()[0]?.id || null;
+  if (state.bolsaAtiva && vendida(state.bolsaAtiva)) state.bolsaAtiva = null;
+  if (!state.bolsaAtiva) state.bolsaAtiva = listaBolsasAbertas()[0]?.id || null;
   emit();
 }
 
@@ -88,12 +89,37 @@ export function listaBolsas() {
     .sort((a, b) => (b.criadoEm || '').localeCompare(a.criadoEm || ''));
 }
 
+/**
+ * Bolsa com parcelamento é bolsa vendida: o carnê nasce dele, e a partir daí a
+ * malinha não está mais rodando com a cliente. Remover o parcelamento desfaz —
+ * é o caminho de volta quando alguém parcela por engano.
+ */
+export function vendida(bolsaId) {
+  return Boolean(state.financeiro[bolsaId]);
+}
+
+/** Malinhas ainda em circulação — as que aparecem na aba Bolsas. */
+export function listaBolsasAbertas() {
+  return listaBolsas().filter((b) => !vendida(b.id));
+}
+
+/** Vendidas, da venda mais recente para a mais antiga. */
+export function listaBolsasVendidas() {
+  return listaBolsas()
+    .filter((b) => vendida(b.id))
+    .sort((a, b) => (state.financeiro[b.id].criadoEm || '')
+      .localeCompare(state.financeiro[a.id].criadoEm || ''));
+}
+
 /** Mapa pecaId -> { bolsaId, bolsaNome } para tudo que está alocado. */
 export function indiceUso() {
   const idx = {};
   listaBolsas().forEach((b) => {
+    const foiVendida = vendida(b.id);
     Object.keys(b.itens).forEach((pecaId) => {
-      if (state.pecas[pecaId]) idx[pecaId] = { bolsaId: b.id, bolsaNome: b.nome };
+      if (state.pecas[pecaId]) {
+        idx[pecaId] = { bolsaId: b.id, bolsaNome: b.nome, vendida: foiVendida };
+      }
     });
   });
   return idx;
@@ -209,9 +235,16 @@ export async function atualizarBolsa(id, { nome, obs }) {
 }
 
 export async function excluirBolsa(id) {
-  await db.remove(`bolsas/${id}`);
+  // O parcelamento não existe sem a bolsa: sai junto, senão fica um registro
+  // órfão em /financeiro, invisível no app e somando dinheiro de uma malinha
+  // que não existe mais.
+  await Promise.all([
+    db.remove(`bolsas/${id}`),
+    state.financeiro[id] ? db.remove(`financeiro/${id}`) : Promise.resolve(),
+  ]);
   delete state.bolsas[id];
-  if (state.bolsaAtiva === id) state.bolsaAtiva = listaBolsas()[0]?.id || null;
+  delete state.financeiro[id];
+  if (state.bolsaAtiva === id) state.bolsaAtiva = listaBolsasAbertas()[0]?.id || null;
   emit();
 }
 

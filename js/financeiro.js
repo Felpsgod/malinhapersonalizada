@@ -151,7 +151,7 @@ export function iniciarFinanceiro() {
       }
       try {
         await criarPlano(id, qtd);
-        toast(`Parcelamento em ${qtd}× criado.`, 'ok');
+        toast(`Parcelamento em ${qtd}× criado. A malinha foi para a aba Vendidas.`, 'ok');
       } catch (err) {
         toast(`Não consegui gerar: ${err.message}`, 'err');
       }
@@ -163,12 +163,13 @@ export function iniciarFinanceiro() {
       const id = remover.dataset.removerPlano;
       const ok = await confirmar({
         titulo: 'Remover parcelamento',
-        texto: 'A bolsa volta a ficar sem parcelas. O histórico de pagamentos é perdido.',
+        texto: 'A bolsa volta a ficar sem parcelas e retorna para a aba Bolsas. '
+          + 'O histórico de pagamentos é perdido.',
       });
       if (!ok) return;
       try {
         await removerPlano(id);
-        toast('Parcelamento removido.', 'ok');
+        toast('Parcelamento removido. A malinha voltou para a aba Bolsas.', 'ok');
       } catch (err) {
         toast(`Não consegui remover: ${err.message}`, 'err');
       }

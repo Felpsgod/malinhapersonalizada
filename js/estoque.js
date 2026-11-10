@@ -53,7 +53,11 @@ function cardPeca(peca, uso) {
       <div class="piece__media">
         ${midiaPeca(peca)}
         <span class="piece__tag">${cat.icon} ${esc(cat.nome)}</span>
-        ${alocada ? `<span class="piece__use" title="Na malinha de ${esc(alocada.bolsaNome)}">Com ${esc(alocada.bolsaNome)}</span>` : ''}
+        ${alocada ? `
+          <span class="piece__use${alocada.vendida ? ' piece__use--vendida' : ''}"
+                title="${alocada.vendida ? 'Vendida para' : 'Na malinha de'} ${esc(alocada.bolsaNome)}">
+            ${alocada.vendida ? 'Vendida' : 'Com'} ${esc(alocada.bolsaNome)}
+          </span>` : ''}
       </div>
       <div class="piece__body">
         <div class="piece__name">${esc(peca.nome)}</div>

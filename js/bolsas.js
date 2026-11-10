@@ -4,8 +4,9 @@
 import { categoria } from './config.js';
 import { brl, esc, toast } from './utils.js';
 import {
-  adicionarPeca, excluirBolsa, indiceUso, itensDaBolsa, listaBolsas, listaPecas,
-  removerPeca, selecionarBolsa, somar, state, totaisDaBolsa,
+  adicionarPeca, excluirBolsa, indiceUso, itensDaBolsa, listaBolsasAbertas,
+  listaBolsasVendidas, listaPecas, removerPeca, selecionarBolsa, somar, state,
+  totaisDaBolsa, vendida,
 } from './store.js';
 import { abrirModalBolsa, confirmar } from './modais.js';
 import { renderBolsa } from './tote.js';
@@ -19,7 +20,7 @@ let mostrarUsadas = false;  // exibir na faixa peças já alocadas em outras bol
 /* ------------------------------ lista de bolsas -------------------------- */
 
 function renderLista() {
-  const bolsas = listaBolsas();
+  const bolsas = listaBolsasAbertas();
   $('#bolsas-list').innerHTML = bolsas.map((b) => {
     const qtd = itensDaBolsa(b.id).length;
     const total = totaisDaBolsa(b.id);
@@ -77,28 +78,42 @@ function renderStrip() {
     return `
       <article class="strip-item${alocada ? ' is-used' : ''}"
                ${alocada ? '' : 'draggable="true"'} data-peca="${p.id}"
-               title="${alocada ? `Em uso por ${esc(alocada.bolsaNome)}` : 'Arraste para a bolsa'}">
+               title="${alocada
+                 ? `${alocada.vendida ? 'Vendida para' : 'Em uso por'} ${esc(alocada.bolsaNome)}`
+                 : 'Arraste para a bolsa'}">
         <div class="strip-item__media">${midiaPeca(p, 'strip-item__ph')}</div>
         <div class="strip-item__body">
           <div class="strip-item__name">${cat.icon} ${esc(p.nome)}</div>
-          <div class="strip-item__price">${alocada ? `Com ${esc(alocada.bolsaNome)}` : brl(p.venda)}</div>
+          <div class="strip-item__price">${alocada
+            ? `${alocada.vendida ? 'Vendida' : 'Com'} ${esc(alocada.bolsaNome)}`
+            : brl(p.venda)}</div>
         </div>
       </article>`;
   }).join('');
 }
 
 export function renderBolsas() {
+  // A bolsa ativa pode ter sido vendida em outra aba: o parcelamento a tira
+  // daqui, então o workspace precisa pular para a próxima em circulação.
+  const abertas = listaBolsasAbertas();
+  if (state.bolsaAtiva && vendida(state.bolsaAtiva)) {
+    state.bolsaAtiva = abertas[0]?.id || null;
+  }
   renderLista();
 
   const bolsa = state.bolsaAtiva ? state.bolsas[state.bolsaAtiva] : null;
-  const temBolsas = listaBolsas().length > 0;
+  const vazio = $('#bolsas-empty');
 
-  $('#bolsas-empty').hidden = !!bolsa;
+  vazio.hidden = !!bolsa;
   $('#workspace').hidden = !bolsa;
-  if (!temBolsas) {
-    $('#bolsas-empty').querySelector('h3').textContent = 'Nenhuma bolsa criada ainda';
-    $('#bolsas-empty').querySelector('p').textContent =
-      'Crie uma bolsa com o nome da pessoa para montar o look.';
+  if (!abertas.length) {
+    const vendidas = listaBolsasVendidas().length;
+    vazio.querySelector('h3').textContent = vendidas
+      ? 'Nenhuma malinha em circulação'
+      : 'Nenhuma bolsa criada ainda';
+    vazio.querySelector('p').textContent = vendidas
+      ? `${vendidas} ${vendidas === 1 ? 'malinha já foi vendida e está' : 'malinhas já foram vendidas e estão'} na aba Vendidas.`
+      : 'Crie uma bolsa com o nome da pessoa para montar o look.';
   }
   if (!bolsa) return;
 
