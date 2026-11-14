@@ -4,7 +4,7 @@
 //   /pecas/{id}  = { nome, custo, venda, categoria, tamanho, foto, criadoEm }
 //   /bolsas/{id} = { nome, obs, criadoEm, itens: { pecaId: true } }
 //   /perfis/{uid} = { senhaTrocada }
-//   /financeiro/{bolsaId} = { qtd, criadoEm, parcelas: { p1: { valor, pago, pagoEm } } }
+//   /financeiro/{bolsaId} = { qtd, criadoEm, primeiroVenc, parcelas: { p1: { valor, pago, pagoEm } } }
 //
 // Peças antigas guardavam um único `valor`. Ele é lido como preço de venda e
 // sai do registro na primeira edição — ver `normalizarPeca`.
@@ -334,6 +334,8 @@ export function planoDaBolsa(bolsaId) {
     aberto: centavos(Math.max(0, total - recebido)),
     quitado: recebido >= total && total > 0,
     criadoEm: bruto.criadoEm || '',
+    // Vazio = vencimentos contados a partir da criação do plano.
+    primeiroVenc: bruto.primeiroVenc || '',
   };
 }
 
@@ -381,6 +383,25 @@ export async function definirValorParcela(bolsaId, n, valor) {
   await db.put(`financeiro/${bolsaId}/parcelas/p${n}/valor`, limpo);
   plano.parcelas = plano.parcelas || {};
   plano.parcelas[`p${n}`] = { ...plano.parcelas[`p${n}`], valor: limpo };
+  emit();
+}
+
+/**
+ * Data da 1ª parcela, em 'AAAA-MM-DD'. As outras seguem dela, de mês em mês.
+ * Sem isso o carnê conta a partir do dia em que o plano foi criado, o que
+ * atrasa tudo quando o parcelamento é montado dias depois da venda.
+ */
+export async function definirPrimeiroVenc(bolsaId, data) {
+  const plano = state.financeiro[bolsaId];
+  if (!plano) return;
+
+  if (data) {
+    await db.put(`financeiro/${bolsaId}/primeiroVenc`, data);
+    plano.primeiroVenc = data;
+  } else {
+    await db.remove(`financeiro/${bolsaId}/primeiroVenc`);
+    delete plano.primeiroVenc;
+  }
   emit();
 }
 

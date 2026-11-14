@@ -13,7 +13,7 @@ dependências, sem npm.** Basta publicar a pasta.
 | --- | --- |
 | **Estoque** | Cadastro de peças com foto, nome, **custo**, **valor de venda** e categoria. Busca, filtros por categoria e por situação (livre / em uso), editar e excluir. |
 | **Bolsas** | As malinhas **em circulação** — uma por pessoa. Arraste peças do estoque para dentro da bolsa (ou para o cartão da bolsa na lista lateral) e o look vai se montando, com nome, custo e venda de cada peça ao lado e os dois totais embaixo. Editar e excluir bolsa. |
-| **Vendidas** | As malinhas que já viraram carnê. Saem da aba Bolsas para não se confundirem com as que ainda estão com as clientes. Mostra o que foi levado, quanto já entrou, o lucro e o carnê para reimprimir. |
+| **Vendidas** | As malinhas que já viraram carnê, com **filtro por mês da venda** para acompanhar o mês a mês. Saem da aba Bolsas para não se confundirem com as que ainda estão com as clientes. Mostra o que foi levado, quanto já entrou, o lucro e o carnê para reimprimir. |
 | **Financeiro** | Cada bolsa vira uma conta a receber com o valor de venda das peças que estão nela. Você digita em quantas vezes será paga, marca **PAGO** parcela a parcela e pode corrigir o valor de qualquer uma — a última se ajusta sozinha para fechar o total. O botão **Gerar carnê** imprime as fichas destacáveis para entregar à cliente. |
 | **Relatórios** | O que está em uso e com quem, o que continua livre, custo e venda em circulação x parados, resumo por bolsa e exportação em CSV com linha de total. Traz também a **mensagem de entrega** pronta para mandar para a cliente, com a lista das peças, o total e as formas de pagamento. |
 
@@ -77,8 +77,11 @@ Não há campo `vendida` no banco — a situação é derivada da existência de
 viria junto) e deixa o caminho de volta pronto: **remover o parcelamento devolve
 a bolsa para a aba Bolsas**, que é o conserto para quem parcelou por engano.
 
-No estoque, a peça de uma malinha vendida aparece como *Vendida · Fulana*, em
-verde, em vez de *Com Fulana*.
+No estoque, a peça de uma malinha vendida **sai da listagem**: ela não está
+disponível nem emprestada, já foi embora com a cliente. O filtro *Vendidos*, ao
+lado de *Em uso*, mostra essas peças quando você quiser consultá-las. Os números
+do acervo passam a falar só do que ainda é estoque — somar o que já foi vendido
+inflava o valor parado em prateleira.
 
 ## Carnê
 
@@ -96,12 +99,14 @@ Cada ficha tem o fio de uma cor, em rodízio, e a cor vai **só na borda**: fund
 colorido a impressora pode descartar, borda ela sempre imprime — e sem gastar
 tinta à toa. O verde fica fora do rodízio porque é o sinal de parcela paga.
 
-**Os vencimentos são contados, não guardados:** um mês por parcela a partir da
-data em que o parcelamento foi criado, encurtando para o último dia quando o
-mês de destino é mais curto (31/01 + 1 mês = 28/02). Guardar uma data escolhida
-à mão exigiria um campo novo em `/financeiro` e, com ele, outra publicação das
-regras — quando essa escolha for necessária, basta acrescentar `primeiroVenc`
-ao plano e às regras.
+**O 1º vencimento é escolhido** no campo *1º vencimento* da conta, na aba
+Financeiro; as parcelas seguintes caem de mês em mês a partir dele, encurtando
+para o último dia quando o mês de destino é mais curto (31/01 + 1 mês = 28/02).
+Limpar o campo volta ao padrão: um mês depois da criação do parcelamento.
+
+A data é gravada em `/financeiro/{bolsaId}/primeiroVenc` como `AAAA-MM-DD`, e
+lida como data local — `new Date('2026-11-20')` seria meia-noite UTC e, no
+Brasil, voltaria o dia 19.
 
 ## Dados
 

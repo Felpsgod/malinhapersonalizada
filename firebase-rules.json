@@ -37,6 +37,7 @@
         ".validate": "root.child('bolsas').child($bolsa).exists()",
         "qtd":      { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 36" },
         "criadoEm": { ".validate": "newData.isString()" },
+        "primeiroVenc": { ".validate": "newData.isString() && newData.val().length <= 10" },
         "parcelas": {
           "$parcela": {
             "valor":  { ".validate": "newData.isNumber() && newData.val() >= 0" },

@@ -1,11 +1,10 @@
 // Carnê de pagamento: uma ficha destacável por parcela, para entregar junto
 // com a malinha.
 //
-// Os vencimentos não ficam guardados no banco — são contados a partir da data
-// em que o parcelamento foi criado, um mês por parcela. Guardar uma data
-// escolhida à mão exigiria um campo novo em /financeiro, e com ele uma nova
-// publicação das regras; quando essa escolha for necessária, é só acrescentar
-// `primeiroVenc` ao plano e às regras.
+// O vencimento da 1ª parcela sai de `primeiroVenc`, escolhido na aba
+// Financeiro; as seguintes caem de mês em mês a partir dele. Plano antigo, sem
+// essa data, continua contando a partir da criação — é o comportamento que
+// existia antes de o campo existir.
 
 import { PIX_CHAVE, categoria } from './config.js';
 import { brl, dataBR, esc } from './utils.js';
@@ -17,9 +16,14 @@ import { somarMeses } from './impressao.js';
 const FIOS = ['#8668ff', '#0071e3', '#00a1b3', '#ed6300', '#d6336c'];
 const FIO_PAGO = '#03aa49';
 
-/** Vencimento da parcela `n`: um mês por parcela a partir da criação do plano. */
+/**
+ * Vencimento da parcela `n`. Com `primeiroVenc` definido, a 1ª cai nessa data e
+ * as outras seguem de mês em mês; sem ele, conta a partir da criação do plano.
+ */
 export function vencimento(plano, n) {
-  const d = somarMeses(plano.criadoEm || new Date().toISOString(), n);
+  const d = plano.primeiroVenc
+    ? somarMeses(plano.primeiroVenc, n - 1)
+    : somarMeses(plano.criadoEm || new Date().toISOString(), n);
   return d ? d.toISOString() : '';
 }
 

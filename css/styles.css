@@ -313,7 +313,14 @@ button { cursor: pointer; }
   background: var(--paper); color: var(--obsidian);
 }
 .parc__input:disabled { background: var(--canvas); color: var(--slate); font-weight: 500; }
-.parc__data { font-size: 14px; color: var(--slate); white-space: nowrap; }
+.parc__data, .parc__venc { font-size: 14px; color: var(--slate); white-space: nowrap; }
+.parc__venc { font-weight: 600; color: var(--charcoal); }
+.conta__venc { display: flex; align-items: center; gap: 6px; }
+.conta__venc input {
+  padding: 5px 8px; font-size: 13px; border: 1px solid var(--fog);
+  border-radius: var(--r-link); background: var(--paper); color: var(--obsidian);
+  font-family: var(--font);
+}
 
 .btn-pago {
   border: 1px solid var(--fog); background: var(--paper); color: var(--slate);
@@ -603,6 +610,14 @@ button { cursor: pointer; }
 .msg__nota { font-size: 12px; color: var(--iron); margin: var(--s3) 0 0; }
 
 /* --------------------------------- Vendidas ------------------------------ */
+.toolbar--mes { align-items: center; gap: var(--s3); }
+.toolbar--mes label { font-size: 14px; color: var(--slate); }
+.toolbar--mes select {
+  padding: 9px 12px; font-size: 15px; border: 1px solid var(--fog);
+  border-radius: var(--r-link); background: var(--paper); color: var(--obsidian);
+}
+@media (max-width: 620px) { .toolbar--mes select { flex: 1; } }
+
 .venda { padding: var(--s6) var(--s7); }
 .venda__head {
   display: flex; justify-content: space-between; align-items: flex-start;
@@ -778,7 +793,10 @@ button { cursor: pointer; }
   }
   .table--parcelas td { display: block; border: 0; padding: 0; }
   .table--parcelas .parc__campo { justify-self: end; }
-  .table--parcelas .parc__data { font-size: 12px; }
+  .table--parcelas .parc__venc { font-size: 12px; }
+  .table--parcelas .parc__venc::before { content: "vence "; color: var(--iron); font-weight: 400; }
+  .table--parcelas .parc__data { font-size: 12px; color: var(--iron); }
+  .table--parcelas .parc__data:not(:empty)::before { content: ""; }
   .table--parcelas .ta-r { justify-self: end; }
   .btn-pago { padding: 9px 18px; }
   .parc__input { width: 96px; }

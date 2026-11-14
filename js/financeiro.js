@@ -6,12 +6,12 @@
 
 import { brl, dataBR, esc, parseValor, toast } from './utils.js';
 import {
-  MAX_PARCELAS, criarPlano, definirValorParcela, listaFinanceiro, marcarParcela,
-  planoDaBolsa, removerPlano,
+  MAX_PARCELAS, criarPlano, definirPrimeiroVenc, definirValorParcela, listaFinanceiro,
+  marcarParcela, planoDaBolsa, removerPlano,
 } from './store.js';
 import { confirmar } from './modais.js';
-import { montarCarne } from './carne.js';
-import { imprimir } from './impressao.js';
+import { montarCarne, vencimento } from './carne.js';
+import { imprimir, paraCampoData } from './impressao.js';
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -41,7 +41,7 @@ function renderStats(contas) {
 
 /* ------------------------------- parcelas -------------------------------- */
 
-function linhaParcela(bolsaId, p) {
+function linhaParcela(bolsaId, plano, p) {
   const marcado = p.pago ? ' is-pago' : '';
   return `
     <tr class="parc${marcado}">
@@ -52,6 +52,7 @@ function linhaParcela(bolsaId, p) {
                data-bolsa="${bolsaId}" data-parcela="${p.n}"
                ${p.ultima ? 'disabled title="A última fecha o total — ela se ajusta sozinha"' : ''}>
       </td>
+      <td class="parc__venc">${dataBR(vencimento(plano, p.n))}</td>
       <td class="parc__data">${p.pago ? dataBR(p.pagoEm) : '<span class="muted">—</span>'}</td>
       <td class="ta-r">
         <button class="btn-pago${marcado}" data-pagar="${p.n}" data-bolsa="${bolsaId}">
@@ -69,11 +70,14 @@ function blocoPlano(bolsaId, plano) {
       <span>Recebido <strong>${brl(plano.recebido)}</strong></span>
       <span>Em aberto <strong>${brl(plano.aberto)}</strong></span>
       <span>${plano.qtd}× de ${brl(plano.total / plano.qtd)} <span class="muted">(previsto)</span></span>
+      <label class="conta__venc">1º vencimento
+        <input type="date" data-venc="${bolsaId}" value="${paraCampoData(vencimento(plano, 1))}">
+      </label>
     </div>
     <div class="table-wrap">
       <table class="table table--parcelas">
-        <thead><tr><th>Parcela</th><th>Valor</th><th>Pago em</th><th class="ta-r">Situação</th></tr></thead>
-        <tbody>${plano.parcelas.map((p) => linhaParcela(bolsaId, p)).join('')}</tbody>
+        <thead><tr><th>Parcela</th><th>Valor</th><th>Vence</th><th>Pago em</th><th class="ta-r">Situação</th></tr></thead>
+        <tbody>${plano.parcelas.map((p) => linhaParcela(bolsaId, plano, p)).join('')}</tbody>
       </table>
     </div>`;
 }
@@ -196,6 +200,19 @@ export function iniciarFinanceiro() {
 
   // `change` e não `input`: só grava quando a pessoa termina de digitar.
   lista.addEventListener('change', async (e) => {
+    const venc = e.target.closest('[data-venc]');
+    if (venc) {
+      try {
+        await definirPrimeiroVenc(venc.dataset.venc, venc.value);
+        toast('Vencimentos atualizados.', 'ok');
+      } catch (err) {
+        // O campo é novo no banco: sem a regra publicada, a gravação é negada.
+        toast(`Não consegui salvar a data: ${err.message}`, 'err');
+        renderFinanceiro();
+      }
+      return;
+    }
+
     const campo = e.target.closest('[data-parcela]');
     if (!campo) return;
     const valor = parseValor(campo.value);

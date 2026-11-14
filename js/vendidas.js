@@ -12,6 +12,23 @@ import { imprimir } from './impressao.js';
 
 const $ = (sel) => document.querySelector(sel);
 
+/** 'AAAA-MM' escolhido no seletor, ou '' para todos os meses. */
+let mes = '';
+
+/** Competência da venda: o mês em que o parcelamento foi criado. */
+function mesDa(plano) {
+  const d = new Date(plano?.criadoEm || '');
+  if (Number.isNaN(d.getTime())) return '';
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function rotuloMes(chave) {
+  const [ano, m] = chave.split('-');
+  const nome = new Date(Number(ano), Number(m) - 1, 1)
+    .toLocaleDateString('pt-BR', { month: 'long' });
+  return `${nome.charAt(0).toUpperCase()}${nome.slice(1)} de ${ano}`;
+}
+
 function renderStats(vendas) {
   const total = vendas.reduce((s, v) => s + (v.plano?.total || 0), 0);
   const recebido = vendas.reduce((s, v) => s + (v.plano?.recebido || 0), 0);
@@ -19,7 +36,7 @@ function renderStats(vendas) {
   const pecas = vendas.reduce((s, v) => s + v.itens.length, 0);
 
   $('#vend-stats').innerHTML = `
-    <div class="stat"><p class="stat__label">Malinhas vendidas</p>
+    <div class="stat"><p class="stat__label">${mes ? rotuloMes(mes) : 'Malinhas vendidas'}</p>
       <div class="stat__value">${vendas.length}</div></div>
     <div class="stat"><p class="stat__label">Peças vendidas</p>
       <div class="stat__value">${pecas}</div></div>
@@ -91,13 +108,32 @@ function cartao({ bolsa, plano, itens }) {
     </article>`;
 }
 
+function renderSeletorMes(todas) {
+  const meses = [...new Set(todas.map((v) => mesDa(v.plano)).filter(Boolean))]
+    .sort()
+    .reverse();
+  if (!meses.includes(mes)) mes = '';
+
+  const sel = $('#vend-mes');
+  sel.innerHTML = [
+    `<option value=""${mes === '' ? ' selected' : ''}>Todos os meses</option>`,
+    ...meses.map((m) => {
+      const qtd = todas.filter((v) => mesDa(v.plano) === m).length;
+      return `<option value="${m}"${m === mes ? ' selected' : ''}>${rotuloMes(m)} (${qtd})</option>`;
+    }),
+  ].join('');
+  $('#vend-filtro').hidden = meses.length < 2;
+}
+
 export function renderVendidas() {
-  const vendas = listaBolsasVendidas().map((bolsa) => ({
+  const todas = listaBolsasVendidas().map((bolsa) => ({
     bolsa,
     plano: planoDaBolsa(bolsa.id),
     itens: itensDaBolsa(bolsa.id),
   }));
+  renderSeletorMes(todas);
 
+  const vendas = mes ? todas.filter((v) => mesDa(v.plano) === mes) : todas;
   renderStats(vendas);
 
   const lista = $('#vend-list');
@@ -105,6 +141,13 @@ export function renderVendidas() {
   if (!vendas.length) {
     lista.innerHTML = '';
     vazio.hidden = false;
+    const h3 = vazio.querySelector('h3');
+    const texto = vazio.querySelector('p');
+    h3.textContent = todas.length ? 'Nenhuma venda neste mês' : 'Nenhuma malinha vendida ainda';
+    texto.textContent = todas.length
+      ? 'Escolha outro mês no seletor acima.'
+      : 'Quando você gerar o parcelamento de uma bolsa no Financeiro, ela aparece aqui.';
+    vazio.querySelector('.btn').hidden = Boolean(todas.length);
     return;
   }
   vazio.hidden = true;
@@ -112,6 +155,11 @@ export function renderVendidas() {
 }
 
 export function iniciarVendidas() {
+  $('#vend-mes').addEventListener('change', (e) => {
+    mes = e.target.value;
+    renderVendidas();
+  });
+
   $('#vend-list').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-carne-venda]');
     if (btn) imprimir(montarCarne(btn.dataset.carneVenda));

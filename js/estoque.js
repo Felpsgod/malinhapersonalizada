@@ -16,32 +16,47 @@ export function midiaPeca(peca, classe = 'piece__ph') {
     : `<div class="${classe}">${categoria(peca.categoria).icon}</div>`;
 }
 
+/**
+ * Peça vendida sai do estoque: ela não está mais disponível nem emprestada,
+ * já foi embora com a cliente. Só aparece no filtro "Vendidos".
+ */
 function aplicarFiltros(pecas, uso) {
   const termo = filtros.busca.toLowerCase();
   return pecas.filter((p) => {
     if (termo && !p.nome.toLowerCase().includes(termo)) return false;
     if (filtros.categoria && p.categoria !== filtros.categoria) return false;
-    if (filtros.status === 'uso' && !uso[p.id]) return false;
-    if (filtros.status === 'livre' && uso[p.id]) return false;
+
+    const alocada = uso[p.id];
+    const foiVendida = Boolean(alocada?.vendida);
+    if (filtros.status === 'vendida') return foiVendida;
+    if (foiVendida) return false;
+    if (filtros.status === 'uso' && !alocada) return false;
+    if (filtros.status === 'livre' && alocada) return false;
     return true;
   });
 }
 
 function renderStats(pecas, uso) {
-  const emUso = pecas.filter((p) => uso[p.id]);
-  const livres = pecas.filter((p) => !uso[p.id]);
-  const total = somar(pecas);
+  // Os números do acervo passam a falar só do que ainda é estoque: peça
+  // vendida já saiu, e somá-la inflava o valor parado em prateleira.
+  const vendidas = pecas.filter((p) => uso[p.id]?.vendida);
+  const acervo = pecas.filter((p) => !uso[p.id]?.vendida);
+  const emUso = acervo.filter((p) => uso[p.id]);
+  const livres = acervo.filter((p) => !uso[p.id]);
+  const total = somar(acervo);
 
   $('#estoque-stats').innerHTML = `
-    <div class="stat"><p class="stat__label">Peças cadastradas</p>
-      <div class="stat__value">${pecas.length}</div></div>
+    <div class="stat"><p class="stat__label">Peças em estoque</p>
+      <div class="stat__value">${acervo.length}</div></div>
     <div class="stat stat--green"><p class="stat__label">Livres em estoque</p>
       <div class="stat__value">${livres.length}</div></div>
     <div class="stat stat--orange"><p class="stat__label">Em uso nas bolsas</p>
       <div class="stat__value">${emUso.length}</div></div>
-    <div class="stat stat--violet"><p class="stat__label">Custo total do acervo</p>
+    <div class="stat stat--green"><p class="stat__label">Já vendidas</p>
+      <div class="stat__value">${vendidas.length}</div></div>
+    <div class="stat stat--violet"><p class="stat__label">Custo do estoque</p>
       <div class="stat__value">${brl(total.custo)}</div></div>
-    <div class="stat stat--blue"><p class="stat__label">Venda total do acervo</p>
+    <div class="stat stat--blue"><p class="stat__label">Venda do estoque</p>
       <div class="stat__value">${brl(total.venda)}</div></div>`;
 }
 
@@ -92,8 +107,11 @@ export function renderEstoque() {
   if (!visiveis.length) {
     grid.innerHTML = '';
     vazio.hidden = false;
-    vazio.querySelector('h3').textContent = 'Nada encontrado';
-    vazio.querySelector('p').textContent = 'Ajuste a busca ou os filtros para ver outras peças.';
+    const soVendidas = filtros.status === 'vendida';
+    vazio.querySelector('h3').textContent = soVendidas ? 'Nenhuma peça vendida ainda' : 'Nada encontrado';
+    vazio.querySelector('p').textContent = soVendidas
+      ? 'A peça entra aqui quando a malinha dela vira carnê.'
+      : 'Ajuste a busca ou os filtros para ver outras peças.';
     vazio.querySelector('.btn').hidden = true;
     return;
   }

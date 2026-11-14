@@ -98,9 +98,10 @@
         <button class="chip is-active" data-cat="">Todas</button>
       </div>
       <div class="chips" role="group" aria-label="Filtrar por situação">
-        <button class="chip chip--alt is-active" data-status="">Qualquer situação</button>
+        <button class="chip chip--alt is-active" data-status="">Em estoque</button>
         <button class="chip chip--alt" data-status="livre">Livres</button>
         <button class="chip chip--alt" data-status="uso">Em uso</button>
+        <button class="chip chip--alt" data-status="vendida">Vendidos</button>
       </div>
     </div>
 
@@ -192,6 +193,11 @@
         <h1 class="h-lg">Vendidas<span class="accent accent--violet">.</span></h1>
         <p class="lede">Malinhas que já viraram carnê. Saem da aba Bolsas para não se misturar com as que ainda estão com as clientes.</p>
       </div>
+    </div>
+
+    <div class="toolbar toolbar--mes" id="vend-filtro" hidden>
+      <label for="vend-mes">Mês da venda</label>
+      <select id="vend-mes"></select>
     </div>
 
     <div class="stat-row stat-row--wide" id="vend-stats"></div>
