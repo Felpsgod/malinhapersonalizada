@@ -12,8 +12,8 @@ const FRENTE = 'M49,150 H231 L221,278 Q220,286 212,286 H68 Q60,286 59,278 Z';
 // Quantas peças aparecem espetadas antes de virar um "+n".
 const MAX_VISIVEIS = 5;
 
-// Cores usadas quando a peça não tem foto cadastrada.
-const TINTAS = ['#8668ff', '#0071e3', '#00a1b3', '#ed6300', '#03aa49', '#707070'];
+// Cores usadas quando a peça não tem foto cadastrada, nos tons da marca.
+const TINTAS = ['#b8933f', '#b35f2b', '#95536b', '#4a7050', '#9c7b4e', '#7a6a56'];
 
 const ITEM_W = 56;
 const ITEM_H = 96;
@@ -55,7 +55,7 @@ function pecaSvg(peca, indice, total) {
       </defs>
       ${miolo}
       <rect x="${x}" y="${y}" width="${ITEM_W}" height="${ITEM_H}" rx="10"
-            fill="none" stroke="#1d1d1f" stroke-opacity=".14"/>
+            fill="none" stroke="#2a2119" stroke-opacity=".16"/>
     </g>`;
 }
 
@@ -73,7 +73,7 @@ export function renderBolsa(itens = []) {
 
   const extra = restantes > 0
     ? `<g class="tote__more">
-         <rect x="112" y="200" width="56" height="26" rx="13" fill="#1d1d1f" opacity=".82"/>
+         <rect x="112" y="200" width="56" height="26" rx="13" fill="#2a2119" opacity=".85"/>
          <text x="140" y="217" text-anchor="middle" font-size="13"
                font-weight="600" fill="#ffffff">+${restantes}</text>
        </g>`
@@ -81,17 +81,17 @@ export function renderBolsa(itens = []) {
 
   // Sem peças a boca fica tracejada, sinalizando que ali é o alvo do arrasto.
   const boca = itens.length
-    ? `<path d="M49,150 H231" stroke="#d6d6d6" stroke-width="1" fill="none"/>`
-    : `<path d="M64,182 H216" stroke="#c7c7cc" stroke-width="2"
+    ? `<path d="M49,150 H231" stroke="#c9a961" stroke-width="1" fill="none"/>`
+    : `<path d="M64,182 H216" stroke="#c9a961" stroke-width="2"
              stroke-dasharray="7 7" stroke-linecap="round" fill="none"/>`;
 
   return `
   <svg viewBox="0 0 280 320" role="img"
        aria-label="Bolsa com ${itens.length} peça(s) dentro">
-    <path d="${ALCA}" fill="none" stroke="#c7c7cc" stroke-width="8" stroke-linecap="round"/>
-    <path d="${CORPO}" fill="#f0f0f2" stroke="#d6d6d6" stroke-width="1"/>
+    <path d="${ALCA}" fill="none" stroke="#c9a961" stroke-width="8" stroke-linecap="round"/>
+    <path d="${CORPO}" fill="#f2e8d7" stroke="#c9a961" stroke-width="1"/>
     ${pecas}
-    <path d="${FRENTE}" fill="#ffffff" stroke="#d6d6d6" stroke-width="1"/>
+    <path d="${FRENTE}" fill="#fdfaf4" stroke="#c9a961" stroke-width="1"/>
     ${boca}
     ${extra}
   </svg>`;

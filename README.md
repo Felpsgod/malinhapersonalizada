@@ -285,7 +285,18 @@ js/app.js             portão de acesso, abas, carga inicial, sincronização
 
 ## Design
 
-Segue o sistema visual de referência: fundo `#f5f5f7`, cartões brancos, fios de
-1px em `#d6d6d6`, **sem sombras**, botões em pílula (`#0071e3` para ação
-primária, `#e2e2e5` para neutra), cantos de 28px nos cartões e tipografia SF Pro
-com fallback para Inter e system-ui.
+Paleta da marca: creme e linho no fundo, cartões brancos, fios de 1px em
+`#e6dbc8`, texto em marrom profundo `#2a2119` e o dourado como cor de ação. Os
+títulos usam Cormorant Garamond, a serifa da logo, com a serifa do sistema como
+reserva; o resto do texto segue na fonte do sistema, que lê melhor em tabela e
+formulário. Cantos de 28px nos cartões, botões em pílula, sem sombras.
+
+**São dois dourados, de propósito.** O claro (`#b8933f`) é decorativo — fios,
+selo da marca, o ponto final dos títulos. O escuro (`#8c6e2a`) é o que carrega
+texto e botões: branco sobre o dourado claro dá 2,9:1, bem abaixo do mínimo
+legível. As cores de apoio (sálvia para pago, terracota para em uso, tijolo
+para vencido, rosé para destaque) foram todas conferidas em 4,5:1 sobre branco.
+
+Os nomes antigos das variáveis (`--blue`, `--green`, …) continuam no CSS,
+apontando para os tons novos. A paleta troca num lugar só, no topo de
+[`css/styles.css`](css/styles.css), em vez de espalhada por centenas de usos.

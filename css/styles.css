@@ -1,30 +1,55 @@
 /* ==========================================================================
    Malinha Personalizada — design tokens
-   Sistema "luminous white gallery": superfícies planas, sem sombras,
-   hierarquia por contraste de superfície e fios de 1px.
+   Paleta da marca: creme, linho e dourado, com o texto em marrom profundo.
+   Superfícies planas, fios de 1px, sem sombras pesadas.
+
+   Dois dourados de propósito: o claro é decorativo (fios, selo da marca) e o
+   escuro carrega texto e botões — branco sobre o dourado claro dá 2,9:1, bem
+   abaixo do mínimo legível.
    ========================================================================== */
 
 :root {
-  /* Cores — ação e acento */
-  --blue: #0071e3;
-  --blue-deep: #0066cc;
-  --green: #03aa49;
-  --green-deep: #03873a;
-  --violet: #8668ff;
-  --orange: #ed6300;
-  --teal: #00a1b3;
-  --red: #d70015;
+  /* Marca */
+  --gold: #8c6e2a;        /* ação: botões, links */
+  --gold-deep: #74591f;   /* hover da ação */
+  --gold-light: #b8933f;  /* decorativo: fios, acentos */
+  --gold-wash: #f0e4c8;   /* fundo suave dourado */
 
-  /* Neutros */
+  /* Apoio — todas conferidas em 4,5:1 sobre branco */
+  --sage: #4a7050;        /* pago, livre, positivo */
+  --sage-deep: #3c5c42;
+  --terracotta: #b35f2b;  /* em uso, atenção */
+  --rose: #95536b;        /* destaque secundário */
+  --brick: #a8323f;       /* vencido, excluir */
+
+  /* Neutros quentes */
+  --espresso: #2a2119;    /* texto principal */
+  --cocoa: #4a3c2e;       /* texto forte */
+  --clay: #6b5b47;        /* texto de apoio */
+  --taupe: #7a6a56;       /* texto secundário */
+  --linen: #e6dbc8;       /* fios de 1px */
+  --sand: #f2eadc;        /* botão neutro, chips */
+  --cream: #fbf7f0;       /* fundo da página */
+  --paper: #ffffff;       /* cartões */
+
+  /* Nomes antigos, mantidos para não reescrever o CSS inteiro.
+     A troca de paleta acontece aqui, num lugar só. */
+  --blue: var(--gold);
+  --blue-deep: var(--gold-deep);
+  --green: var(--sage);
+  --green-deep: var(--sage-deep);
+  --violet: var(--rose);
+  --orange: var(--terracotta);
+  --teal: var(--gold-light);
+  --red: var(--brick);
   --void: #000000;
-  --obsidian: #1d1d1f;
-  --charcoal: #333336;
-  --slate: #474747;
-  --iron: #707070;
-  --fog: #d6d6d6;
-  --mist: #e2e2e5;
-  --canvas: #f5f5f7;
-  --paper: #ffffff;
+  --obsidian: var(--espresso);
+  --charcoal: var(--cocoa);
+  --slate: var(--clay);
+  --iron: var(--taupe);
+  --fog: var(--linen);
+  --mist: var(--sand);
+  --canvas: var(--cream);
 
   /* Raios */
   --r-link: 10px;
@@ -41,6 +66,8 @@
 
   --font: "SF Pro Text", "SF Pro Display", Inter, -apple-system,
           BlinkMacSystemFont, "Helvetica Neue", system-ui, sans-serif;
+  /* Serifa da logo, para os títulos. Cai na serifa do sistema se não carregar. */
+  --font-titulo: "Cormorant Garamond", "Times New Roman", Georgia, serif;
 }
 
 * { box-sizing: border-box; }
@@ -67,22 +94,30 @@ button, input, select, textarea { font: inherit; letter-spacing: inherit; color:
 button { cursor: pointer; }
 
 /* ---------------------------------- Tipografia --------------------------- */
-.h-lg { font-size: 39px; font-weight: 600; line-height: 1.07; letter-spacing: -0.351px; margin: 0; }
-.h-sm { font-size: 28px; font-weight: 600; line-height: 1.14; letter-spacing: -0.252px; margin: 0; }
+/* Os títulos grandes usam a serifa da logo; o resto do texto segue na fonte
+   do sistema, que lê melhor em tabela e formulário. */
+.h-lg {
+  font-family: var(--font-titulo);
+  font-size: 48px; font-weight: 600; line-height: 1.02; letter-spacing: 0.5px;
+  margin: 0; color: var(--espresso);
+}
+.h-sm {
+  font-family: var(--font-titulo);
+  font-size: 34px; font-weight: 600; line-height: 1.1; letter-spacing: 0.3px; margin: 0;
+}
 .h-xs { font-size: 21px; font-weight: 600; line-height: 1.33; letter-spacing: 0.231px; margin: 0; }
 .lede { font-size: 17px; color: var(--slate); margin: var(--s2) 0 0; max-width: 62ch; }
 .muted { color: var(--iron); font-size: 14px; letter-spacing: -0.14px; margin: var(--s1) 0 0; }
 .eyebrow { font-size: 12px; letter-spacing: 0.4px; text-transform: uppercase;
            color: var(--iron); margin: 0 0 var(--s1); font-weight: 600; }
-.accent { color: var(--green); }
-.accent--violet { color: var(--violet); }
-.accent--orange { color: var(--orange); }
-.accent--green { color: var(--green); }
+/* O ponto final dos títulos é o dourado da marca — o mesmo em todas as abas,
+   que é o que faz parecer um sistema só e não cinco telas soltas. */
+.accent, .accent--violet, .accent--orange, .accent--green { color: var(--gold-light); }
 .ta-r { text-align: right; }
 .opt { color: var(--iron); font-weight: 400; }
 
 @media (min-width: 900px) {
-  .h-lg { font-size: 56px; letter-spacing: -0.9px; line-height: 1.06; }
+  .h-lg { font-size: 68px; letter-spacing: 0.5px; line-height: 1.02; }
 }
 
 /* ------------------------------ Portão de acesso -------------------------- */
@@ -98,7 +133,10 @@ button { cursor: pointer; }
   border-radius: var(--r-card); padding: var(--s9) var(--s8);
   width: min(400px, 100%); text-align: center;
 }
-.gate__card .nav__mark { width: 36px; height: 36px; border-radius: 11px; display: inline-block; }
+.gate__card .nav__mark { width: 56px; height: 46px; border-radius: 9px; margin: 0 auto; }
+.gate__card .nav__mark::before { inset: -8px 0 auto 50%; width: 20px; height: 11px; border-radius: 7px 7px 0 0; }
+.gate__card .nav__mark::after { font-size: 20px; }
+.gate__card h1 { font-family: var(--font-titulo); letter-spacing: 1px; }
 .gate__card h1 { margin: var(--s5) 0 var(--s2); }
 .gate__card .form { margin-top: var(--s7); text-align: left; }
 .gate__card .field + .field { margin-top: var(--s4); }
@@ -112,13 +150,13 @@ button { cursor: pointer; }
   font-size: 14px; font-weight: 600; letter-spacing: -0.14px; padding: 6px;
   border-radius: var(--r-link);
 }
-.link-quiet:hover { background: rgba(0,113,227,.07); }
+.link-quiet:hover { background: rgba(140,110,42,.09); }
 .lede--sm { font-size: 15px; margin: 0; }
 
 /* ---------------------------------- Nav ---------------------------------- */
 .nav {
   position: sticky; top: 0; z-index: 40;
-  background: rgba(245,245,247,.86);
+  background: rgba(251,247,240,.88);
   backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid var(--fog);
 }
@@ -128,14 +166,30 @@ button { cursor: pointer; }
   display: flex; align-items: center; gap: var(--s6);
 }
 .nav__brand {
-  display: flex; align-items: center; gap: var(--s2);
-  font-size: 17px; font-weight: 600; color: var(--obsidian);
+  display: flex; align-items: center; gap: var(--s3);
+  font-family: var(--font-titulo);
+  font-size: 22px; font-weight: 600; letter-spacing: 1.2px;
+  color: var(--espresso); text-transform: uppercase;
   text-decoration: none; white-space: nowrap;
 }
-.nav__brand-light { font-weight: 400; color: var(--slate); }
+.nav__brand-light { font-weight: 400; color: var(--taupe); letter-spacing: 2px; font-size: 15px; }
+/* Selo da marca: a malinha creme com o coração dourado da logo. */
 .nav__mark {
-  width: 20px; height: 20px; border-radius: 6px;
-  background: linear-gradient(135deg, var(--violet), var(--blue));
+  width: 26px; height: 22px; border-radius: 5px; flex: none;
+  background: linear-gradient(160deg, #fdfaf4, var(--gold-wash));
+  border: 1px solid var(--gold-light);
+  position: relative;
+}
+.nav__mark::before {
+  content: ""; position: absolute; inset: -4px 0 auto 50%;
+  width: 10px; height: 6px; transform: translateX(-50%);
+  border: 1px solid var(--gold-light); border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+}
+.nav__mark::after {
+  content: "♥"; position: absolute; inset: 0;
+  display: grid; place-items: center;
+  font-size: 10px; color: var(--gold-light); line-height: 1;
 }
 .tabs { display: flex; gap: var(--s1); margin-left: auto; }
 .tab {
@@ -145,7 +199,8 @@ button { cursor: pointer; }
   transition: background .18s ease, color .18s ease;
 }
 .tab:hover { background: var(--mist); }
-.tab.is-active { background: var(--obsidian); color: var(--paper); }
+.tab.is-active { background: var(--espresso); color: var(--paper); }
+.tab:hover { background: var(--sand); }
 .nav__status {
   display: flex; align-items: center; gap: 6px;
   font-size: 12px; color: var(--iron); white-space: nowrap;
@@ -276,9 +331,11 @@ button { cursor: pointer; }
   padding: 3px 10px; border-radius: var(--r-btn); white-space: nowrap;
 }
 .selo--cinza { background: var(--mist); color: var(--slate); }
-.selo--verde { background: rgba(3,170,73,.12); color: var(--green-deep); }
-.selo--laranja { background: rgba(237,99,0,.12); color: var(--orange); }
-.selo--vermelho { background: rgba(215,0,21,.12); color: var(--red); }
+.selo--verde { background: rgba(74,112,80,.14); color: var(--green-deep); }
+/* O texto do selo é mais escuro que o próprio fundo: a terracota sobre o
+   lavado dela mesma dava 3,8:1, abaixo do mínimo para letra de 11px. */
+.selo--laranja { background: rgba(179,95,43,.14); color: #96491c; }
+.selo--vermelho { background: rgba(168,50,63,.13); color: var(--red); }
 
 .conta__parcelar { display: flex; align-items: center; gap: var(--s2); font-size: 14px; color: var(--slate); }
 .conta__qtd {
@@ -332,7 +389,7 @@ button { cursor: pointer; }
 .btn-pago:hover { border-color: var(--green); color: var(--green-deep); }
 .btn-pago.is-pago { background: var(--green); border-color: var(--green); color: var(--paper); }
 .btn-pago.is-pago:hover { background: var(--green-deep); border-color: var(--green-deep); color: var(--paper); }
-.parc.is-pago .parc__input { border-color: rgba(3,170,73,.4); }
+.parc.is-pago .parc__input { border-color: rgba(74,112,80,.45); }
 
 @media (max-width: 720px) {
   .conta { padding: var(--s5); }
@@ -407,7 +464,7 @@ button { cursor: pointer; }
   font-size: 14px; letter-spacing: -0.14px; padding: 8px 12px;
   border-radius: var(--r-link);
 }
-.link-danger:hover { background: rgba(215,0,21,.07); }
+.link-danger:hover { background: rgba(168,50,63,.08); }
 
 /* ---------------------------------- Empty -------------------------------- */
 .empty {
@@ -450,7 +507,7 @@ button { cursor: pointer; }
 .bag:hover { border-color: var(--iron); }
 .bag.is-active { border-color: var(--obsidian); border-width: 1px; background: var(--paper); }
 .bag.is-active .bag__name { color: var(--blue-deep); }
-.bag.is-drop-target { border-color: var(--blue); background: rgba(0,113,227,.05); }
+.bag.is-drop-target { border-color: var(--blue); background: rgba(140,110,42,.07); }
 .bag__name { font-size: 17px; font-weight: 600; letter-spacing: -0.272px; }
 .bag__meta { font-size: 12px; color: var(--iron); display: flex; gap: var(--s2); flex-wrap: wrap; }
 .bag__meta strong { color: var(--charcoal); font-weight: 600; }
@@ -489,7 +546,7 @@ button { cursor: pointer; }
   padding: var(--s5); display: grid; place-items: center; min-height: 420px;
   transition: border-color .18s ease, background .18s ease;
 }
-.tote-drop.is-over { border-color: var(--blue); border-style: solid; background: rgba(0,113,227,.06); }
+.tote-drop.is-over { border-color: var(--blue); border-style: solid; background: rgba(140,110,42,.08); }
 .tote-drop svg { width: 100%; max-width: 300px; height: auto; }
 /* A peça "cai" dentro da bolsa quando entra no look. */
 .tote-drop .tote__item { animation: guarda .34s cubic-bezier(.2,.7,.3,1) both; }
@@ -620,7 +677,7 @@ button { cursor: pointer; }
 .rec__resumo strong { color: var(--obsidian); font-weight: 600; }
 .rec-ok { color: var(--green-deep) !important; }
 .rec-atraso { color: var(--red) !important; }
-.table tr.is-vencida td { background: rgba(215,0,21,.04); }
+.table tr.is-vencida td { background: rgba(168,50,63,.05); }
 .parc__pagoem {
   padding: 5px 8px; font-size: 13px; border: 1px solid var(--fog);
   border-radius: var(--r-link); background: var(--paper); color: var(--obsidian);
@@ -646,7 +703,7 @@ button { cursor: pointer; }
 .aviso__dias {
   grid-area: dias; align-self: center; justify-self: end;
   font-size: 12px; font-weight: 600; color: var(--red);
-  background: rgba(215,0,21,.1); border-radius: var(--r-btn); padding: 3px 10px;
+  background: rgba(168,50,63,.11); border-radius: var(--r-btn); padding: 3px 10px;
   white-space: nowrap;
 }
 .aviso__valor { grid-area: valor; align-self: center; font-weight: 600; white-space: nowrap; }
@@ -716,29 +773,29 @@ button { cursor: pointer; }
   html, body { background: #fff; }
 }
 
-.doc { color: #1d1d1f; font-size: 12pt; line-height: 1.5; }
+.doc { color: #2a2119; font-size: 12pt; line-height: 1.5; }
 .doc__head {
   display: flex; justify-content: space-between; align-items: baseline;
-  border-bottom: 1px solid #d6d6d6; padding-bottom: 8px; font-size: 10pt; color: #707070;
+  border-bottom: 1px solid #d8cdb8; padding-bottom: 8px; font-size: 10pt; color: #7a6a56;
 }
-.doc__marca strong { color: #1d1d1f; }
+.doc__marca strong { color: #2a2119; }
 .doc__titulo { font-size: 20pt; letter-spacing: -0.5px; margin: 18px 0 10px; }
 .doc__abertura { font-size: 13pt; }
 .doc__tabela { width: 100%; border-collapse: collapse; margin: 18px 0 10px; font-size: 10.5pt; }
 .doc__tabela th {
   text-align: left; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.4px;
-  color: #707070; border-bottom: 1px solid #d6d6d6; padding: 6px 8px;
+  color: #7a6a56; border-bottom: 1px solid #d8cdb8; padding: 6px 8px;
 }
-.doc__tabela td { padding: 7px 8px; border-bottom: 1px solid #ebebeb; vertical-align: middle; }
-.doc__tabela tfoot td { border-top: 1px solid #d6d6d6; border-bottom: 0; font-weight: 600; padding-top: 10px; }
-.doc__n { color: #707070; width: 18px; }
+.doc__tabela td { padding: 7px 8px; border-bottom: 1px solid #ece4d6; vertical-align: middle; }
+.doc__tabela tfoot td { border-top: 1px solid #d8cdb8; border-bottom: 0; font-weight: 600; padding-top: 10px; }
+.doc__n { color: #7a6a56; width: 18px; }
 .doc__foto { width: 46px; }
 .doc__foto img { width: 40px; height: 52px; object-fit: cover; border-radius: 4px; display: block; }
 .doc__ph { font-size: 20px; }
 .doc__peca { font-weight: 600; }
-.doc__vazio { color: #707070; text-align: center; padding: 18px 0; }
+.doc__vazio { color: #7a6a56; text-align: center; padding: 18px 0; }
 .doc__parcela { margin: 0 0 18px; }
-.doc__pag { border: 1px solid #d6d6d6; border-radius: 10px; padding: 12px 16px; }
+.doc__pag { border: 1px solid #d8cdb8; border-radius: 10px; padding: 12px 16px; }
 .doc__pag h2 { font-size: 11pt; margin: 0 0 6px; }
 .doc__pag ul { margin: 0; padding-left: 18px; }
 .doc__pag li { margin: 2px 0; }
@@ -750,27 +807,27 @@ button { cursor: pointer; }
 /* A cor vai só no fio: impressora não é obrigada a imprimir fundo colorido,
    mas borda ela sempre imprime — e sem gastar tinta à toa. */
 .ficha {
-  display: flex; border: 1.5px dashed var(--fio, #9a9a9a); border-radius: 6px;
+  display: flex; border: 1.5px dashed var(--fio, #b0a089); border-radius: 6px;
   overflow: hidden; break-inside: avoid; min-height: 104px;
 }
 .ficha__canhoto {
-  flex: 0 0 82px; border-right: 1.5px dashed var(--fio, #9a9a9a); padding: 8px 9px;
+  flex: 0 0 82px; border-right: 1.5px dashed var(--fio, #b0a089); padding: 8px 9px;
   display: flex; flex-direction: column; justify-content: space-between;
-  background: #f5f5f7;
+  background: #f7f2e8;
 }
 .ficha__num { font-size: 19pt; font-weight: 600; line-height: 1; letter-spacing: -0.5px; }
-.ficha__num span { font-size: 10pt; font-weight: 400; color: #707070; }
-.ficha__marca { font-size: 7pt; line-height: 1.3; color: #707070; }
+.ficha__num span { font-size: 10pt; font-weight: 400; color: #7a6a56; }
+.ficha__marca { font-size: 7pt; line-height: 1.3; color: #7a6a56; }
 .ficha__corpo { flex: 1; padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; }
 .ficha__cliente { font-size: 11.5pt; font-weight: 600; letter-spacing: -0.2px; }
 .ficha__grade { display: flex; gap: 16px; }
-.ficha__grade span { display: block; font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.4px; color: #707070; }
+.ficha__grade span { display: block; font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.4px; color: #7a6a56; }
 .ficha__grade strong { font-size: 11pt; }
 .ficha__valor { font-size: 13pt; }
 .ficha__pix { font-size: 8.5pt; color: #474747; }
-.ficha__assina { margin-top: auto; font-size: 9pt; color: #707070; }
+.ficha__assina { margin-top: auto; font-size: 9pt; color: #7a6a56; }
 .ficha__pago {
-  margin-top: auto; font-size: 9pt; font-weight: 600; color: #03873a;
+  margin-top: auto; font-size: 9pt; font-weight: 600; color: #3c5c42;
   letter-spacing: 0.4px;
 }
 /* O fio de cada ficha vem no `style` inline, montado em carne.js — inclusive o
@@ -780,26 +837,26 @@ button { cursor: pointer; }
 .carne__compra { margin-top: 18px; break-inside: avoid; }
 .carne__compra h2 {
   font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.5px;
-  color: #707070; margin: 0 0 6px; font-weight: 600;
+  color: #7a6a56; margin: 0 0 6px; font-weight: 600;
 }
 .compra__tabela { width: 100%; border-collapse: collapse; font-size: 10pt; }
-.compra__tabela td { padding: 5px 6px; border-bottom: 1px solid #ebebeb; }
+.compra__tabela td { padding: 5px 6px; border-bottom: 1px solid #ece4d6; }
 .compra__tabela tfoot td {
-  border-top: 1px solid #9a9a9a; border-bottom: 0;
+  border-top: 1px solid #b0a089; border-bottom: 0;
   font-weight: 600; padding-top: 8px; font-size: 10.5pt;
 }
-.compra__n { width: 18px; color: #707070; }
+.compra__n { width: 18px; color: #7a6a56; }
 .compra__foto { width: 40px; padding-left: 0; }
 .compra__foto img {
   width: 32px; height: 42px; object-fit: cover;
-  border-radius: 4px; display: block; border: 1px solid #ebebeb;
+  border-radius: 4px; display: block; border: 1px solid #ece4d6;
 }
 .compra__ph {
-  width: 32px; height: 42px; border-radius: 4px; border: 1px solid #ebebeb;
+  width: 32px; height: 42px; border-radius: 4px; border: 1px solid #ece4d6;
   display: flex; align-items: center; justify-content: center; font-size: 15px;
 }
 .compra__peca { font-weight: 600; }
-.compra__cat { color: #707070; font-size: 9pt; }
+.compra__cat { color: #7a6a56; font-size: 9pt; }
 /* Nenhuma peça deve ser partida entre duas páginas. */
 .doc__tabela tr, .doc__pag { break-inside: avoid; }
 

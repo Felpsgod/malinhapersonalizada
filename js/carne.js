@@ -10,10 +10,10 @@ import { PIX_CHAVE, categoria } from './config.js';
 import { brl, dataBR, esc } from './utils.js';
 import { itensDaBolsa, planoDaBolsa, state, vencimento } from './store.js';
 
-// Cor do fio de cada ficha, em rodízio. Verde fica de fora do rodízio: ele é o
-// sinal de parcela paga, e repetido aqui viraria confusão.
-const FIOS = ['#8668ff', '#0071e3', '#00a1b3', '#ed6300', '#d6336c'];
-const FIO_PAGO = '#03aa49';
+// Cor do fio de cada ficha, em rodízio, nos tons da marca. Verde fica de fora
+// do rodízio: ele é o sinal de parcela paga, e repetido aqui viraria confusão.
+const FIOS = ['#b8933f', '#b35f2b', '#95536b', '#8c6e2a', '#9c7b4e'];
+const FIO_PAGO = '#4a7050';
 
 function ficha(bolsa, plano, parcela, indice) {
   const venceEm = dataBR(vencimento(plano, parcela.n));
