@@ -3,6 +3,7 @@
 // Modelo no Realtime Database:
 //   /pecas/{id}  = { nome, custo, venda, categoria, tamanho, foto, criadoEm }
 //   /bolsas/{id} = { nome, obs, criadoEm, itens: { pecaId: true } }
+//   /categorias/{id} = { nome, icon, z, criadoEm }   (as criadas por você)
 //   /perfis/{uid} = { senhaTrocada }
 //   /financeiro/{bolsaId} = { qtd, criadoEm, primeiroVenc, parcelas: { p1: { valor, pago, pagoEm } } }
 //
@@ -13,12 +14,13 @@
 // torna os relatórios de "em uso" x "livre" confiáveis.
 
 import { db } from './db.js';
-import { categoria } from './config.js';
+import { CATEGORIAS_PADRAO, CATEGORIA_ORFA } from './config.js';
 import { somarMeses } from './impressao.js';
 
 export const state = {
   pecas: {},
   bolsas: {},
+  categorias: {},
   financeiro: {},
   perfil: {},
   bolsaAtiva: null,
@@ -54,6 +56,7 @@ export async function carregar(uid) {
   state.pecas = dados.pecas || {};
   state.bolsas = dados.bolsas || {};
   state.financeiro = dados.financeiro || {};
+  state.categorias = dados.categorias || {};
   state.perfil = (uid && dados.perfis?.[uid]) || {};
   Object.values(state.pecas).forEach(normalizarPeca);
   // Normaliza: garante que toda bolsa tenha `itens`.
@@ -69,10 +72,66 @@ export async function carregar(uid) {
 export function limpar() {
   state.pecas = {};
   state.bolsas = {};
+  state.categorias = {};
   state.financeiro = {};
   state.perfil = {};
   state.bolsaAtiva = null;
   state.carregado = false;
+  emit();
+}
+
+/* ----------------------------- categorias -------------------------------- */
+
+/** As de fábrica mais as suas, na ordem de vestir e depois por nome. */
+export function listaCategorias() {
+  const minhas = Object.entries(state.categorias).map(([id, c]) => ({
+    id,
+    nome: c.nome || 'Sem nome',
+    icon: c.icon || '🧺',
+    z: Number(c.z) || 2,
+    criadoEm: c.criadoEm || '',
+    propria: true,
+  }));
+  return [...CATEGORIAS_PADRAO.map((c) => ({ ...c, propria: false })), ...minhas]
+    .sort((a, b) => a.z - b.z || a.nome.localeCompare(b.nome, 'pt-BR'));
+}
+
+export function categoria(id) {
+  const achada = listaCategorias().find((c) => c.id === id);
+  return achada || { id: id || 'outro', ...CATEGORIA_ORFA, propria: false };
+}
+
+/** Quantas peças usam esta categoria — o que impede uma exclusão às cegas. */
+export function pecasNaCategoria(id) {
+  return Object.values(state.pecas).filter((p) => p.categoria === id).length;
+}
+
+export async function criarCategoria({ nome, icon, z }) {
+  const cat = {
+    nome: nome.trim(),
+    icon: (icon || '🧺').trim(),
+    z: Number(z) || 2,
+    criadoEm: new Date().toISOString(),
+  };
+  const id = await db.push('categorias', cat);
+  state.categorias[id] = cat;
+  emit();
+  return id;
+}
+
+export async function atualizarCategoria(id, { nome, icon, z }) {
+  const patch = { nome: nome.trim(), icon: (icon || '🧺').trim(), z: Number(z) || 2 };
+  await db.patch(`categorias/${id}`, patch);
+  state.categorias[id] = { ...state.categorias[id], ...patch };
+  emit();
+}
+
+export async function excluirCategoria(id) {
+  if (pecasNaCategoria(id)) {
+    throw new Error('Esta categoria ainda tem peças. Mova-as antes de excluir.');
+  }
+  await db.remove(`categorias/${id}`);
+  delete state.categorias[id];
   emit();
 }
 

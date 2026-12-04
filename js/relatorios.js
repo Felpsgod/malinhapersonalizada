@@ -1,8 +1,9 @@
 // Aba Relatórios: o que está em uso (e com quem) x o que está livre no estoque.
 
-import { categoria } from './config.js';
 import { baixarCSV, brl, dataBR, esc } from './utils.js';
-import { indiceUso, itensDaBolsa, listaBolsas, listaPecas, somar, totaisDaBolsa } from './store.js';
+import {
+  categoria, indiceUso, itensDaBolsa, listaBolsas, listaPecas, somar, totaisDaBolsa,
+} from './store.js';
 import { midiaPeca } from './estoque.js';
 
 const $ = (sel) => document.querySelector(sel);

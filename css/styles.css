@@ -279,6 +279,39 @@ button { cursor: pointer; }
 .field--search input:focus { border-color: var(--obsidian); }
 
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip--acao {
+  border: 1px dashed var(--gold-light); background: transparent; color: var(--gold);
+  font-weight: 600;
+}
+.chip--acao:hover { background: var(--gold-wash); border-style: solid; }
+
+/* Lista de categorias no modal */
+/* A lista vive dentro de um `.form`, que é quem dá o recuo lateral do modal —
+   solta no cartão, ela encostava na borda e cortava o texto da direita. */
+.form--lista { padding-top: 0; }
+.cat-lista {
+  list-style: none; margin: 0; padding: var(--s5) 0 0;
+  border-top: 1px solid var(--fog); max-height: 34vh; overflow-y: auto;
+}
+.cat-item {
+  display: grid; grid-template-columns: 28px 1fr auto auto;
+  align-items: center; gap: var(--s3);
+  padding: var(--s3) 0; border-bottom: 1px solid var(--fog); font-size: 15px;
+}
+.cat-item:last-child { border-bottom: 0; }
+.cat-item.is-editando { background: var(--gold-wash); border-radius: var(--r-link); padding: var(--s3) var(--s2); }
+.cat-item__icon { font-size: 19px; text-align: center; }
+.cat-item__nome { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cat-item__meta { font-size: 12px; color: var(--iron); white-space: nowrap; }
+.cat-item__fixa { font-size: 11px; color: var(--iron); text-transform: uppercase; letter-spacing: 0.4px; }
+.cat-item__acoes { display: flex; align-items: center; gap: var(--s2); }
+.cat-item__btn { width: auto; margin-top: 0; padding: 4px 8px; font-size: 13px; }
+.form__btns--cat { gap: var(--s3); align-items: center; }
+@media (max-width: 620px) {
+  .cat-item { grid-template-columns: 24px 1fr auto; }
+  .cat-item__meta { display: none; }
+  .cat-item__acoes { grid-column: 1 / -1; justify-content: flex-end; }
+}
 .chip {
   background: transparent; border: 1px solid var(--fog); color: var(--slate);
   border-radius: var(--r-btn); padding: 7px 14px;

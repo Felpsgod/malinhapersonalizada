@@ -6,9 +6,9 @@
 // essa data, continua contando a partir da criação — é o comportamento que
 // existia antes de o campo existir.
 
-import { PIX_CHAVE, categoria } from './config.js';
+import { PIX_CHAVE } from './config.js';
 import { brl, dataBR, esc } from './utils.js';
-import { itensDaBolsa, planoDaBolsa, state, vencimento } from './store.js';
+import { categoria, itensDaBolsa, planoDaBolsa, state, vencimento } from './store.js';
 
 // Cor do fio de cada ficha, em rodízio, nos tons da marca. Verde fica de fora
 // do rodízio: ele é o sinal de parcela paga, e repetido aqui viraria confusão.

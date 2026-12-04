@@ -11,7 +11,9 @@ export const FIREBASE_API_KEY = 'AIzaSyCZkje4-o3qhsTpd52AQdg7dpXUG1sqLAE';
 
 // `z` é a ordem de vestir: define a sequência em que as peças aparecem no look
 // e na bolsa — calça (1) < blusa (2) < vestido (3) < casaco (4).
-export const CATEGORIAS = [
+// As de fábrica. As criadas por você vivem em /categorias e entram na lista
+// pelo `listaCategorias()` do store — é lá que as duas se juntam.
+export const CATEGORIAS_PADRAO = [
   { id: 'blusa',     nome: 'Blusa / Top', z: 2, icon: '👚' },
   { id: 'camisa',    nome: 'Camisa',      z: 2, icon: '👔' },
   { id: 'vestido',   nome: 'Vestido',     z: 3, icon: '👗' },
@@ -21,11 +23,18 @@ export const CATEGORIAS = [
   { id: 'calcado',   nome: 'Calçado',     z: 5, icon: '👠' },
   { id: 'acessorio', nome: 'Acessório',   z: 6, icon: '👜' },
 ];
-export const CAT_BY_ID = Object.fromEntries(CATEGORIAS.map((c) => [c.id, c]));
+/** Usada quando a peça aponta para uma categoria que não existe mais. */
+export const CATEGORIA_ORFA = { nome: 'Outro', z: 2, icon: '🧺' };
 
-export function categoria(id) {
-  return CAT_BY_ID[id] || { id: id || 'outro', nome: 'Outro', z: 2, icon: '🧺' };
-}
+/** Ordem de vestir oferecida ao criar uma categoria. */
+export const ORDENS = [
+  { z: 1, nome: 'Peça de baixo (calça, saia)' },
+  { z: 2, nome: 'Peça de cima (blusa, camisa)' },
+  { z: 3, nome: 'Vestido ou macacão' },
+  { z: 4, nome: 'Casaco ou sobreposição' },
+  { z: 5, nome: 'Calçado' },
+  { z: 6, nome: 'Acessório' },
+];
 
 // Dados que entram na mensagem enviada para a cliente (aba Relatórios).
 export const PIX_CHAVE = 'tvilha@gmail.com';

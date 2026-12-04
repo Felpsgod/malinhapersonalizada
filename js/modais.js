@@ -1,8 +1,9 @@
 // Modais de cadastro (peça / bolsa) e confirmação de exclusão.
 
-import { CATEGORIAS, categoria } from './config.js';
 import { comprimirImagem, esc, parseValor, toast } from './utils.js';
-import { criarPeca, atualizarPeca, criarBolsa, atualizarBolsa } from './store.js';
+import {
+  atualizarBolsa, atualizarPeca, categoria, criarBolsa, criarPeca, listaCategorias,
+} from './store.js';
 
 const $ = (sel, raiz = document) => raiz.querySelector(sel);
 
@@ -36,11 +37,11 @@ let estadoFoto = 'vazio';
 const dinheiro = (n) => Number(n || 0)
   .toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-function preencherCategorias() {
-  const sel = $('#peca-categoria');
-  if (sel.options.length) return;
-  sel.innerHTML = CATEGORIAS
-    .map((c) => `<option value="${c.id}">${c.icon} ${esc(c.nome)}</option>`)
+/** Refeito a cada abertura: a lista de categorias muda enquanto o app roda. */
+function preencherCategorias(selecionada) {
+  $('#peca-categoria').innerHTML = listaCategorias()
+    .map((c) => `<option value="${c.id}"${c.id === selecionada ? ' selected' : ''}>`
+      + `${c.icon} ${esc(c.nome)}</option>`)
     .join('');
 }
 
@@ -62,14 +63,13 @@ function setPreview(dataUrl) {
 }
 
 export function abrirModalPeca(peca = null) {
-  preencherCategorias();
+  preencherCategorias(peca ? categoria(peca.categoria).id : 'blusa');
   pecaEditando = peca;
   $('#modal-peca-title').textContent = peca ? 'Editar peça' : 'Adicionar peça';
   $('#peca-submit').textContent = peca ? 'Salvar alterações' : 'Salvar peça';
   $('#peca-nome').value = peca?.nome || '';
   $('#peca-custo').value = peca ? dinheiro(peca.custo) : '';
   $('#peca-venda').value = peca ? dinheiro(peca.venda) : '';
-  $('#peca-categoria').value = peca ? categoria(peca.categoria).id : 'blusa';
   $('#peca-tamanho').value = peca?.tamanho || '';
   $('#peca-err').textContent = '';
   $('#peca-foto').value = '';

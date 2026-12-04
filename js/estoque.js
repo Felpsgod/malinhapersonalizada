@@ -1,8 +1,9 @@
 // Aba Estoque: grade de peças com foto, nome, valor, filtros e CRUD.
 
-import { CATEGORIAS, categoria } from './config.js';
 import { brl, debounce, esc, toast } from './utils.js';
-import { excluirPeca, indiceUso, listaPecas, somar, state } from './store.js';
+import {
+  categoria, excluirPeca, indiceUso, listaCategorias, listaPecas, somar, state,
+} from './store.js';
 import { abrirModalPeca, confirmar } from './modais.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -88,6 +89,7 @@ function cardPeca(peca, uso) {
 }
 
 export function renderEstoque() {
+  renderChips();
   const pecas = listaPecas();
   const uso = indiceUso();
   renderStats(pecas, uso);
@@ -119,13 +121,24 @@ export function renderEstoque() {
   grid.innerHTML = visiveis.map((p) => cardPeca(p, uso)).join('');
 }
 
-export function iniciarEstoque() {
-  // Chips de categoria montados a partir da configuração.
+/** Chips de categoria: refeitos a cada render, porque a lista agora muda. */
+function renderChips() {
   const chips = $('#filtro-categoria');
-  chips.insertAdjacentHTML('beforeend', CATEGORIAS
-    .map((c) => `<button class="chip" data-cat="${c.id}">${c.icon} ${esc(c.nome)}</button>`)
-    .join(''));
+  const atual = filtros.categoria;
+  // Se a categoria filtrada deixou de existir, volta para "Todas".
+  const existe = !atual || listaCategorias().some((c) => c.id === atual);
+  if (!existe) filtros.categoria = '';
 
+  chips.innerHTML = [
+    `<button class="chip${filtros.categoria ? '' : ' is-active'}" data-cat="">Todas</button>`,
+    ...listaCategorias().map((c) => `
+      <button class="chip${c.id === filtros.categoria ? ' is-active' : ''}" data-cat="${c.id}">
+        ${c.icon} ${esc(c.nome)}
+      </button>`),
+  ].join('');
+}
+
+export function iniciarEstoque() {
   $('#busca-peca').addEventListener('input', debounce((e) => {
     filtros.busca = e.target.value.trim();
     renderEstoque();

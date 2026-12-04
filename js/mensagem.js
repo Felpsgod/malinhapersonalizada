@@ -4,9 +4,9 @@
 // A mensagem nunca mostra o custo das peças — só o preço de venda. É texto que
 // vai para fora da loja.
 
-import { PIX_CHAVE, categoria, parcelasOferecidas } from './config.js';
+import { PIX_CHAVE, parcelasOferecidas } from './config.js';
 import { brl, dataBR, esc, toast } from './utils.js';
-import { itensDaBolsa, listaBolsas, state, totaisDaBolsa } from './store.js';
+import { categoria, itensDaBolsa, listaBolsas, state, totaisDaBolsa } from './store.js';
 import { imprimir } from './impressao.js';
 
 const $ = (sel) => document.querySelector(sel);

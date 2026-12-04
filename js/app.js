@@ -8,6 +8,7 @@ import { onNetwork } from './db.js';
 import { carregar, limpar, marcarSenhaTrocada, onChange, precisaTrocarSenha } from './store.js';
 import { toast } from './utils.js';
 import { iniciarModais } from './modais.js';
+import { iniciarCategorias, renderCategorias } from './categorias.js';
 import { iniciarEstoque, renderEstoque } from './estoque.js';
 import { iniciarBolsas, renderBolsas } from './bolsas.js';
 import { iniciarVendidas, renderVendidas } from './vendidas.js';
@@ -69,6 +70,7 @@ function iniciarStatus() {
 /* -------------------------------- render --------------------------------- */
 
 function renderTudo() {
+  renderCategorias();
   renderEstoque();
   renderBolsas();
   renderVendidas();
@@ -208,6 +210,7 @@ function iniciarPortao() {
 async function principal() {
   iniciarStatus();
   iniciarModais();
+  iniciarCategorias();
   iniciarEstoque();
   iniciarBolsas();
   iniciarVendidas();

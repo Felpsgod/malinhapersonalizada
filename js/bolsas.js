@@ -1,12 +1,9 @@
 // Aba Bolsas: lista de malinhas, a bolsa que recebe as peças arrastadas
 // e faixa com o estoque disponível.
 
-import { categoria } from './config.js';
 import { brl, esc, toast } from './utils.js';
 import {
-  adicionarPeca, excluirBolsa, indiceUso, itensDaBolsa, listaBolsasAbertas,
-  listaBolsasVendidas, listaPecas, removerPeca, selecionarBolsa, somar, state,
-  totaisDaBolsa, vendida,
+  adicionarPeca, categoria, excluirBolsa, indiceUso, itensDaBolsa, listaBolsasAbertas, listaBolsasVendidas, listaPecas, removerPeca, selecionarBolsa, somar, state, totaisDaBolsa, vendida,
 } from './store.js';
 import { abrirModalBolsa, confirmar } from './modais.js';
 import { renderBolsa } from './tote.js';

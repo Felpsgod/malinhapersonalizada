@@ -4,9 +4,8 @@
 // só com o que ainda está rodando com as clientes. Aqui ela continua
 // consultável: o que foi levado, quanto já entrou e o carnê para reimprimir.
 
-import { categoria } from './config.js';
 import { brl, dataBR, esc } from './utils.js';
-import { itensDaBolsa, listaBolsasVendidas, planoDaBolsa, somar } from './store.js';
+import { categoria, itensDaBolsa, listaBolsasVendidas, planoDaBolsa, somar } from './store.js';
 import { montarCarne } from './carne.js';
 import { imprimir } from './impressao.js';
 

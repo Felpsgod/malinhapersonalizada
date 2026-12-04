@@ -11,7 +11,7 @@ dependências, sem npm.** Basta publicar a pasta.
 
 | Aba | O que faz |
 | --- | --- |
-| **Estoque** | Cadastro de peças com foto, nome, **custo**, **valor de venda** e categoria. Busca, filtros por categoria e por situação (livre / em uso), editar e excluir. |
+| **Estoque** | Cadastro de peças com foto, nome, **custo**, **valor de venda** e categoria — e o botão **+ Categoria**, para criar as suas além das de fábrica. Busca, filtros por categoria e por situação (livre / em uso), editar e excluir. |
 | **Bolsas** | As malinhas **em circulação** — uma por pessoa. Arraste peças do estoque para dentro da bolsa (ou para o cartão da bolsa na lista lateral) e o look vai se montando, com nome, custo e venda de cada peça ao lado e os dois totais embaixo. Editar e excluir bolsa. |
 | **Vendidas** | As malinhas que já viraram carnê, com **filtro por mês da venda** para acompanhar o mês a mês. Saem da aba Bolsas para não se confundirem com as que ainda estão com as clientes. Mostra o que foi levado, quanto já entrou, o lucro e o carnê para reimprimir. |
 | **Financeiro** | Cada bolsa vira uma conta a receber com o valor de venda das peças que estão nela. Você digita em quantas vezes será paga, marca **PAGO** parcela a parcela e pode corrigir o valor de qualquer uma — a última se ajusta sozinha para fechar o total. O botão **Gerar carnê** imprime as fichas destacáveis para entregar à cliente. |
@@ -65,6 +65,23 @@ nome da cliente que está na bolsa:
 **A mensagem nunca mostra o custo das peças**, só o preço de venda: é texto que
 sai da loja. A chave PIX e as faixas de parcelamento ficam em
 [`js/config.js`](js/config.js), em `PIX_CHAVE` e `FAIXAS_PARCELAMENTO`.
+
+## Categorias
+
+Oito vêm de fábrica, em [`js/config.js`](js/config.js), e não saem: é para
+elas que todo cadastro antigo aponta. As suas ficam em `/categorias` e se
+juntam às de fábrica no `listaCategorias()` do store — daí saem os chips do
+estoque, o seletor do cadastro de peça e os nomes que aparecem no carnê e na
+mensagem da cliente.
+
+Cada categoria tem **onde entra no look** (`z`), que é o que ordena as peças
+dentro da bolsa: peça de baixo antes da de cima, casaco por último. Você
+escolhe isso em palavras, não em número.
+
+Dá para renomear e excluir as suas. **Excluir é bloqueado enquanto houver peça
+usando a categoria** — o app diz quantas são, para você movê-las antes. Se uma
+peça acabar apontando para uma categoria que não existe mais, ela cai em
+"Outro" em vez de quebrar a tela.
 
 ## Em circulação x vendida
 
@@ -265,7 +282,8 @@ sem processamento do Jekyll.
 ```
 index.html            tela de login, marcação das três abas e dos modais
 css/styles.css        design tokens e componentes
-js/config.js          URL e chave do Firebase, catálogo de categorias
+js/config.js          URL e chave do Firebase, categorias de fábrica
+js/categorias.js      criar, renomear e excluir categorias
 js/auth.js            login por e-mail e senha (REST) e renovação do token
 js/db.js              cliente REST do Realtime Database, assinado com o token
 js/store.js           estado + operações que persistem
