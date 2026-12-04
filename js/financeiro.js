@@ -4,14 +4,14 @@
 // de parcelas é digitado. Cada parcela tem o valor editável e um botão PAGO —
 // e a última se ajusta sozinha para fechar o total (ver `planoDaBolsa`).
 
-import { brl, dataBR, esc, parseValor, toast } from './utils.js';
+import { brl, esc, paraCampoData, parseValor, toast } from './utils.js';
 import {
-  MAX_PARCELAS, criarPlano, definirPrimeiroVenc, definirValorParcela, listaFinanceiro,
-  marcarParcela, planoDaBolsa, removerPlano,
+  MAX_PARCELAS, criarPlano, definirPagoEm, definirPrimeiroVenc, definirValorParcela,
+  listaFinanceiro, marcarParcela, planoDaBolsa, removerPlano, vencimento,
 } from './store.js';
 import { confirmar } from './modais.js';
-import { montarCarne, vencimento } from './carne.js';
-import { imprimir, paraCampoData } from './impressao.js';
+import { montarCarne } from './carne.js';
+import { imprimir } from './impressao.js';
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -52,8 +52,11 @@ function linhaParcela(bolsaId, plano, p) {
                data-bolsa="${bolsaId}" data-parcela="${p.n}"
                ${p.ultima ? 'disabled title="A última fecha o total — ela se ajusta sozinha"' : ''}>
       </td>
-      <td class="parc__venc">${dataBR(vencimento(plano, p.n))}</td>
-      <td class="parc__data">${p.pago ? dataBR(p.pagoEm) : '<span class="muted">—</span>'}</td>
+      <td class="parc__venc">${paraCampoData(vencimento(plano, p.n)).split('-').reverse().join('/')}</td>
+      <td class="parc__data">${p.pago
+        ? `<input type="date" class="parc__pagoem" data-pagoem="${p.n}" data-bolsa="${bolsaId}"
+                  value="${paraCampoData(p.pagoEm)}" title="Data em que a cliente pagou">`
+        : '<span class="muted">—</span>'}</td>
       <td class="ta-r">
         <button class="btn-pago${marcado}" data-pagar="${p.n}" data-bolsa="${bolsaId}">
           ${p.pago ? 'PAGO' : 'Marcar PAGO'}
@@ -207,6 +210,17 @@ export function iniciarFinanceiro() {
         toast('Vencimentos atualizados.', 'ok');
       } catch (err) {
         // O campo é novo no banco: sem a regra publicada, a gravação é negada.
+        toast(`Não consegui salvar a data: ${err.message}`, 'err');
+        renderFinanceiro();
+      }
+      return;
+    }
+
+    const pagoEm = e.target.closest('[data-pagoem]');
+    if (pagoEm) {
+      try {
+        await definirPagoEm(pagoEm.dataset.bolsa, Number(pagoEm.dataset.pagoem), pagoEm.value);
+      } catch (err) {
         toast(`Não consegui salvar a data: ${err.message}`, 'err');
         renderFinanceiro();
       }

@@ -8,24 +8,12 @@
 
 import { PIX_CHAVE, categoria } from './config.js';
 import { brl, dataBR, esc } from './utils.js';
-import { itensDaBolsa, planoDaBolsa, state } from './store.js';
-import { somarMeses } from './impressao.js';
+import { itensDaBolsa, planoDaBolsa, state, vencimento } from './store.js';
 
 // Cor do fio de cada ficha, em rodízio. Verde fica de fora do rodízio: ele é o
 // sinal de parcela paga, e repetido aqui viraria confusão.
 const FIOS = ['#8668ff', '#0071e3', '#00a1b3', '#ed6300', '#d6336c'];
 const FIO_PAGO = '#03aa49';
-
-/**
- * Vencimento da parcela `n`. Com `primeiroVenc` definido, a 1ª cai nessa data e
- * as outras seguem de mês em mês; sem ele, conta a partir da criação do plano.
- */
-export function vencimento(plano, n) {
-  const d = plano.primeiroVenc
-    ? somarMeses(plano.primeiroVenc, n - 1)
-    : somarMeses(plano.criadoEm || new Date().toISOString(), n);
-  return d ? d.toISOString() : '';
-}
 
 function ficha(bolsa, plano, parcela, indice) {
   const venceEm = dataBR(vencimento(plano, parcela.n));

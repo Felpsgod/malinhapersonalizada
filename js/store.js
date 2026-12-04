@@ -14,6 +14,7 @@
 
 import { db } from './db.js';
 import { categoria } from './config.js';
+import { somarMeses } from './impressao.js';
 
 export const state = {
   pecas: {},
@@ -402,6 +403,78 @@ export async function definirPrimeiroVenc(bolsaId, data) {
     await db.remove(`financeiro/${bolsaId}/primeiroVenc`);
     delete plano.primeiroVenc;
   }
+  emit();
+}
+
+/**
+ * Vencimento da parcela `n`. Com `primeiroVenc` definido, a 1ª cai nessa data e
+ * as outras seguem de mês em mês; sem ele, conta a partir da criação do plano.
+ */
+export function vencimento(plano, n) {
+  const d = plano.primeiroVenc
+    ? somarMeses(plano.primeiroVenc, n - 1)
+    : somarMeses(plano.criadoEm || new Date().toISOString(), n);
+  return d ? d.toISOString() : '';
+}
+
+/** Hoje à meia-noite: a parcela só vence depois que o dia dela termina. */
+function hoje() {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
+
+/**
+ * Todas as parcelas de todas as malinhas vendidas, já com cliente, vencimento
+ * e situação. É a base dos relatórios de recebimento e do aviso de atraso.
+ */
+export function todasAsParcelas() {
+  const linhas = [];
+  const limite = hoje();
+  listaBolsas().forEach((bolsa) => {
+    const plano = planoDaBolsa(bolsa.id);
+    if (!plano) return;
+    plano.parcelas.forEach((p) => {
+      const venceEm = vencimento(plano, p.n);
+      const venc = venceEm ? new Date(venceEm) : null;
+      const atraso = !p.pago && venc
+        ? Math.floor((limite - venc) / 86400000)
+        : 0;
+      linhas.push({
+        bolsaId: bolsa.id,
+        cliente: bolsa.nome,
+        n: p.n,
+        qtd: plano.qtd,
+        valor: p.valor,
+        pago: p.pago,
+        pagoEm: p.pagoEm,
+        venceEm,
+        atraso: Math.max(0, atraso),
+        vencida: atraso > 0,
+      });
+    });
+  });
+  return linhas.sort((a, b) => (a.venceEm || '').localeCompare(b.venceEm || ''));
+}
+
+/** Parcelas que vencem no mês 'AAAA-MM'. */
+export function parcelasDoMes(mes) {
+  return todasAsParcelas().filter((p) => (p.venceEm || '').slice(0, 7) === mes);
+}
+
+/** Parcelas em aberto cujo vencimento já passou. */
+export function parcelasVencidas() {
+  return todasAsParcelas().filter((p) => p.vencida);
+}
+
+/** Corrige a data em que a cliente pagou — 'AAAA-MM-DD' ou vazio. */
+export async function definirPagoEm(bolsaId, n, data) {
+  const plano = state.financeiro[bolsaId];
+  if (!plano?.parcelas?.[`p${n}`]) return;
+
+  const valor = data || new Date().toISOString();
+  await db.put(`financeiro/${bolsaId}/parcelas/p${n}/pagoEm`, valor);
+  plano.parcelas[`p${n}`].pagoEm = valor;
   emit();
 }
 

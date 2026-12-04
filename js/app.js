@@ -14,6 +14,7 @@ import { iniciarVendidas, renderVendidas } from './vendidas.js';
 import { iniciarFinanceiro, renderFinanceiro } from './financeiro.js';
 import { iniciarRelatorios, renderRelatorios } from './relatorios.js';
 import { iniciarMensagem, renderMensagem } from './mensagem.js';
+import { abrirAvisoVencidas, iniciarReceber, renderAvisoBotao, renderReceber } from './receber.js';
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -74,6 +75,8 @@ function renderTudo() {
   renderFinanceiro();
   renderRelatorios();
   renderMensagem();
+  renderReceber();
+  renderAvisoBotao();
 }
 
 async function carregarAcervo(user) {
@@ -115,6 +118,8 @@ async function aposEntrar(user) {
   if (!(await carregarAcervo(user))) { mostrarPortao('login'); return; }
   if (precisaTrocarSenha()) { mostrarPortao('senha'); return; }
   abrirApp();
+  // Só depois do app aberto: o aviso não pode cobrir a tela de login.
+  abrirAvisoVencidas();
 }
 
 function encerrar(aviso) {
@@ -209,6 +214,7 @@ async function principal() {
   iniciarFinanceiro();
   iniciarRelatorios();
   iniciarMensagem();
+  iniciarReceber();
   iniciarAbas();
   iniciarPortao();
 

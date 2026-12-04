@@ -15,6 +15,7 @@ dependências, sem npm.** Basta publicar a pasta.
 | **Bolsas** | As malinhas **em circulação** — uma por pessoa. Arraste peças do estoque para dentro da bolsa (ou para o cartão da bolsa na lista lateral) e o look vai se montando, com nome, custo e venda de cada peça ao lado e os dois totais embaixo. Editar e excluir bolsa. |
 | **Vendidas** | As malinhas que já viraram carnê, com **filtro por mês da venda** para acompanhar o mês a mês. Saem da aba Bolsas para não se confundirem com as que ainda estão com as clientes. Mostra o que foi levado, quanto já entrou, o lucro e o carnê para reimprimir. |
 | **Financeiro** | Cada bolsa vira uma conta a receber com o valor de venda das peças que estão nela. Você digita em quantas vezes será paga, marca **PAGO** parcela a parcela e pode corrigir o valor de qualquer uma — a última se ajusta sozinha para fechar o total. O botão **Gerar carnê** imprime as fichas destacáveis para entregar à cliente. |
+| **Relatórios** | Traz as **contas a receber do mês**: toda parcela que vence no mês escolhido, com cliente, situação e valor, somando previsto, recebido, em aberto e vencido. Linha atrasada sai marcada. |
 | **Relatórios** | O que está em uso e com quem, o que continua livre, custo e venda em circulação x parados, resumo por bolsa e exportação em CSV com linha de total. Traz também a **mensagem de entrega** pronta para mandar para a cliente, com a lista das peças, o total e as formas de pagamento. |
 
 **Regra central:** uma peça só pode estar em uma bolsa por vez. É isso que torna
@@ -82,6 +83,22 @@ disponível nem emprestada, já foi embora com a cliente. O filtro *Vendidos*, a
 lado de *Em uso*, mostra essas peças quando você quiser consultá-las. Os números
 do acervo passam a falar só do que ainda é estoque — somar o que já foi vendido
 inflava o valor parado em prateleira.
+
+## Parcelas vencidas
+
+Ao abrir o app, uma parcela em aberto com vencimento no passado dispara um
+aviso em pop-up, com cliente, número da parcela, dias de atraso e valor. Ele
+aparece **uma vez por dia** por navegador (`localStorage`) — a cada recarga
+viraria ruído, e ruído a gente aprende a fechar sem ler. O botão vermelho no
+cabeçalho do Financeiro mostra quantas estão atrasadas e reabre o aviso a
+qualquer momento.
+
+O relatório de contas a receber e o aviso leem a mesma fonte, `todasAsParcelas()`,
+então o que um mostra como atrasado é exatamente o que o outro cobra. Uma
+parcela vence no fim do dia: ela só conta como atrasada no dia seguinte.
+
+**A data do pagamento é editável** na coluna *Pago em* da conta — marcar PAGO
+grava o dia de hoje, e o campo corrige quando o dinheiro entrou noutro dia.
 
 ## Carnê
 
@@ -260,6 +277,7 @@ js/vendidas.js        aba Vendidas (malinhas já parceladas)
 js/financeiro.js      aba Financeiro (parcelas, PAGO, acerto da última)
 js/relatorios.js      aba Relatórios
 js/mensagem.js        mensagem de entrega para a cliente (WhatsApp)
+js/receber.js         contas a receber do mês e aviso de parcelas vencidas
 js/carne.js           carnê de pagamento, uma ficha por parcela
 js/impressao.js       caixa única de impressão e soma de meses
 js/app.js             portão de acesso, abas, carga inicial, sincronização

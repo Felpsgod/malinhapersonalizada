@@ -217,6 +217,7 @@
         <h1 class="h-lg">Financeiro<span class="accent accent--green">.</span></h1>
         <p class="lede">Cada bolsa é uma conta a receber. Defina as parcelas e marque o que já entrou.</p>
       </div>
+      <button class="btn btn--danger" id="btn-vencidas" hidden></button>
     </div>
 
     <div class="stat-row stat-row--wide" id="fin-stats"></div>
@@ -240,6 +241,23 @@
     </div>
 
     <div class="stat-row stat-row--wide" id="rel-stats"></div>
+
+    <article class="card card--report rec">
+      <div class="card__head rec__head">
+        <h3 class="h-xs">Contas a receber</h3>
+        <div class="msg__pick">
+          <label for="rec-mes">Vencimentos de</label>
+          <select id="rec-mes"></select>
+        </div>
+      </div>
+      <div class="rec__resumo" id="rec-resumo"></div>
+      <div class="table-wrap">
+        <table class="table" id="tbl-receber">
+          <thead><tr><th>Vence</th><th>Cliente</th><th>Parcela</th><th>Situação</th><th class="ta-r">Valor</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </article>
 
     <article class="card card--report msg">
       <div class="card__head msg__head">
@@ -412,6 +430,24 @@
           <button class="btn btn--neutral" data-close>Cancelar</button>
           <button class="btn btn--danger" id="confirm-ok">Excluir</button>
         </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== AVISO DE PARCELAS VENCIDAS ===================== -->
+<div class="modal" id="modal-vencidas" hidden>
+  <div class="modal__backdrop" data-fechar-aviso></div>
+  <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="aviso-titulo">
+    <div class="modal__head">
+      <h2 class="h-sm" id="aviso-titulo">Parcelas vencidas</h2>
+      <button class="icon-btn" data-fechar-aviso aria-label="Fechar">&times;</button>
+    </div>
+    <div class="form" id="aviso-corpo"></div>
+    <div class="form__foot">
+      <div class="form__btns">
+        <button class="btn btn--neutral" data-fechar-aviso>Fechar</button>
+        <button class="btn btn--primary" data-tab-link="financeiro" data-fechar-aviso>Ir para o Financeiro</button>
       </div>
     </div>
   </div>

@@ -26,10 +26,33 @@ export function esc(texto) {
   ));
 }
 
+/**
+ * Aceita data-hora ISO e data pura 'AAAA-MM-DD'.
+ *
+ * A data pura precisa de tratamento à parte: `new Date('2026-11-20')` é lido
+ * como meia-noite UTC e, num fuso atrás de Greenwich, volta o dia 19.
+ */
+export function paraData(valor) {
+  if (valor instanceof Date) return Number.isNaN(valor.getTime()) ? null : valor;
+  const texto = String(valor || '');
+  const pura = texto.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (pura) return new Date(Number(pura[1]), Number(pura[2]) - 1, Number(pura[3]));
+  const d = new Date(texto);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+/** Data em 'AAAA-MM-DD' local, que é o formato do <input type="date">. */
+export function paraCampoData(valor) {
+  const d = paraData(valor);
+  if (!d) return '';
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${mm}-${dd}`;
+}
+
 export function dataBR(iso) {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString('pt-BR');
+  const d = paraData(iso);
+  return d ? d.toLocaleDateString('pt-BR') : '—';
 }
 
 export function debounce(fn, ms = 200) {
